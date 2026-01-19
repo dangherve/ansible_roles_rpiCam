@@ -1,0 +1,48 @@
+#!/bin/bash
+
+
+check_connection() {
+{% if INTERNET_IP is defined %}
+    ping -c 1 "{{ ROUTER_IP }}" > /dev/null 2>&1 && \
+    ping -c 1 "{{ INTERNET_IP }}" > /dev/null 2>&1
+{% else %}
+    ping -c 1 "{{ ROUTER_IP }}" > /dev/null 2>&1
+{% endif %}
+}
+
+FAIL=0
+
+# initial check loop (avoid false positives)
+for i in {1..3}; do
+    if ! check_connection; then
+        ((FAIL++))
+    fi
+done
+
+if [ "$FAIL" -ge 3 ]; then
+    echo "Connectivity lost, attempting network restart..."
+
+    # Step 1: try NetworkManager recovery
+    nmcli networking off
+    sleep 5
+    nmcli networking on
+
+    # give time to reconnect
+    sleep 20
+
+    # Step 2: re-check
+    FAIL_AFTER=0
+    for i in {1..3}; do
+        if ! check_connection; then
+            ((FAIL_AFTER++))
+        fi
+    done
+
+    # Step 3: escalate
+    if [ "$FAIL_AFTER" -ge 3 ]; then
+        echo "Recovery failed, rebooting..."
+        systemctl reboot
+    else
+        echo "Network recovered"
+    fi
+f

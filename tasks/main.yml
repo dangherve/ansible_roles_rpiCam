@@ -1,0 +1,53 @@
+
+- name: install required package
+  apt:
+    name: "{{ packages }}"
+    update_cache: true
+
+- name: copy rmtp.conf
+  copy:
+    src: rmtp.conf
+    dest: /etc/nginx/modules-enabled/rmtp.conf
+  notify:
+    - restart nginx
+
+- name: create hls rep
+  file:
+    path: /var/www/hls
+    state: directory
+    owner: www-data
+    group: www-data
+
+#easier to keep the version instead of modify it
+- name: copy default site conf
+  copy:
+    src: default
+    dest: /etc/nginx/sites-enabled/default
+  notify:
+    - restart nginx
+
+- name: edit sudoers
+  ansible.builtin.lineinfile:
+    path: /etc/sudoers
+    state: present
+    regexp: '^%www-data'
+    line: '%www-data ALL=(ALL) NOPASSWD: /usr/bin/rpicam-vid'
+    validate: '/usr/sbin/visudo -cf %s'
+
+- name: remove default file
+  file:
+    path: /var/www/html/index.nginx-debian.html
+    state: absent
+
+- name: Clone / update  repository
+  git:
+    repo: "{{ rpicam.gitUrl }}"
+    dest: /var/www/html/
+    version: "{{ rpicam.version|default('master') }}"
+    force: yes
+  when: rpicam is defined
+
+- include_tasks: timer.yml
+  when: ROUTER_IP is defined
+
+

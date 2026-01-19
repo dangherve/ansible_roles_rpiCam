@@ -1,0 +1,9 @@
+[Unit]
+Description=Run WiFi check periodically
+
+[Timer]
+OnBootSec=1min
+OnUnitActiveSec={{ checkInterval|default('1min') }}
+
+[Install]
+WantedBy=timers.target

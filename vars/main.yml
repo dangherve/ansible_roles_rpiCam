@@ -1,0 +1,10 @@
+---
+packages:
+    - nginx
+    - libnginx-mod-rtmp
+    - ffmpeg
+    - pigpiod
+    - vim
+    - php-fpm
+    - git
+    - pigpio-tools
