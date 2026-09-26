@@ -1,0 +1,30 @@
+[Unit]
+Description=Camera Stream
+After=network.target
+
+[Service]
+Type=simple
+User=root
+
+ExecStart=/bin/bash -c '\
+    WIDTH=$(cut -d"x" -f1 /tmp/resolution 2>/dev/null || echo 640); \
+    HEIGHT=$(cut -d"x" -f2 /tmp/resolution 2>/dev/null || echo 480); \
+    FRAMERATE=$(cut -d";" -f3 /tmp/resolution 2>/dev/null || echo 10); \
+    exec /usr/bin/rpicam-vid -t 0 --inline --width "$WIDTH" --height "$HEIGHT" --framerate "$FRAMERATE" -o -| ffmpeg -i - -c:v copy -f flv rtmp://localhost/live/stream'
+
+Restart=always
+RestartSec=2
+
+# Give the camera some time to initialize
+TimeoutStartSec=15
+
+# Clean shutdown
+KillMode=control-group
+
+# Logs
+StandardOutput=append:/tmp/chipieCam.log
+StandardError=append:/tmp/chipieCam.log
+
+[Install]
+WantedBy=multi-user.target
+

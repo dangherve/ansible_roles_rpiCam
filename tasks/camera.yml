@@ -1,0 +1,16 @@
+
+- name: Create systemd service
+  copy:
+    src: camera.service
+    dest: /etc/systemd/system/camera.service
+
+- name: Reload systemd
+  command: systemctl daemon-reexec
+
+- name: Enable and start camera
+  systemd:
+    name: camera
+    enabled: true
+    state: started
+
+

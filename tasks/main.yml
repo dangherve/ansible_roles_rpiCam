@@ -47,6 +47,10 @@
     force: yes
   when: rpicam is defined
 
+- include_tasks: camera.yml
+  when: ROUTER_IP is defined
+
+
 - include_tasks: timer.yml
   when: ROUTER_IP is defined
 
